@@ -1,0 +1,187 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: decisions
+    description: Decision analysis operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /decisions/analyze:
+    post:
+      operationId: analyzeDecision
+      tags: [decisions]
+      summary: Analyze a decision and its options
+      description: Returns a balanced structured analysis without numeric rankings.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionInput"
+      responses:
+        "200":
+          description: Structured decision analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DecisionAnalysisResponse"
+        "400":
+          description: Invalid decision input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: AI provider could not return a valid analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    DecisionInput:
+      type: object
+      additionalProperties: false
+      properties:
+        decision:
+          type: string
+          minLength: 1
+          maxLength: 500
+        options:
+          type: array
+          minItems: 2
+          maxItems: 6
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+        context:
+          type: object
+          additionalProperties: false
+          properties:
+            constraints:
+              type: string
+              maxLength: 2000
+            knownFacts:
+              type: string
+              maxLength: 2000
+            budget:
+              type: string
+              maxLength: 500
+          required: [constraints, knownFacts, budget]
+        priorities:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            enum: [cost, time, stability, growth, flexibility, well-being]
+      required: [decision, options, context, priorities]
+    OptionAssessment:
+      type: object
+      additionalProperties: false
+      properties:
+        optionName:
+          type: string
+        pros:
+          type: array
+          items: { type: string }
+        cons:
+          type: array
+          items: { type: string }
+        risks:
+          type: array
+          items: { type: string }
+        opportunities:
+          type: array
+          items: { type: string }
+        threats:
+          type: array
+          items: { type: string }
+        tradeoffSummary:
+          type: string
+        conditionalFit:
+          type: string
+        knownFacts:
+          type: array
+          items: { type: string }
+        assumptions:
+          type: array
+          items: { type: string }
+      required:
+        - optionName
+        - pros
+        - cons
+        - risks
+        - opportunities
+        - threats
+        - tradeoffSummary
+        - conditionalFit
+        - knownFacts
+        - assumptions
+    TentativeRecommendation:
+      type: object
+      additionalProperties: false
+      properties:
+        optionName:
+          type: string
+        rationale:
+          type: string
+        caveats:
+          type: array
+          items: { type: string }
+        conditions:
+          type: array
+          items: { type: string }
+      required: [optionName, rationale, caveats, conditions]
+    DecisionAnalysisResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        source:
+          type: string
+          enum: [ai, demo]
+        assessments:
+          type: array
+          items:
+            $ref: "#/components/schemas/OptionAssessment"
+        recommendation:
+          $ref: "#/components/schemas/TentativeRecommendation"
+        followUpQuestions:
+          type: array
+          items: { type: string }
+      required: [source, assessments, recommendation, followUpQuestions]
+

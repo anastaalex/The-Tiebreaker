@@ -1,0 +1,9 @@
+GitHub repository name: the-tiebreaker
+
+Description (copy into About):
+A React & TypeScript decision-support app featuring pros/cons, side-by-side comparisons, SWOT analysis, and optional AI-powered insights.
+
+Suggested topics:
+react, typescript, vite, express, nodejs, ai, decision-making, swot-analysis, portfolio-project
+
+Website: Leave blank until you have a verified public deployment URL. The Replit editor/project URL is not the same as a live demo.
